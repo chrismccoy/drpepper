@@ -14,22 +14,34 @@ function freePort() {
   });
 }
 
-test("server exits with code 0 on SIGTERM", { skip: process.platform === "win32" }, async () => {
-  const port = await freePort();
-  const child = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], {
-    env: { ...process.env, PORT: String(port) },
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  await new Promise((resolve, reject) => {
-    child.stdout.on("data", (chunk) => {
-      if (String(chunk).includes("listening")) resolve();
+test(
+  "server exits with code 0 on SIGTERM",
+  { skip: process.platform === "win32" },
+  async () => {
+    const port = await freePort();
+    const child = spawn(
+      process.execPath,
+      [path.join(__dirname, "..", "server.js")],
+      {
+        env: { ...process.env, PORT: String(port) },
+        stdio: ["ignore", "pipe", "inherit"],
+      },
+    );
+    await new Promise((resolve, reject) => {
+      child.stdout.on("data", (chunk) => {
+        if (String(chunk).includes("listening")) resolve();
+      });
+      child.once("exit", () =>
+        reject(new Error("server exited before listening")),
+      );
     });
-    child.once("exit", () => reject(new Error("server exited before listening")));
-  });
-  const exited = new Promise((resolve) => child.once("exit", (code, signal) => resolve({ code, signal })));
-  child.kill("SIGTERM");
-  const timer = setTimeout(() => child.kill("SIGKILL"), 5000);
-  const { code, signal } = await exited;
-  clearTimeout(timer);
-  assert.deepEqual({ code, signal }, { code: 0, signal: null });
-});
+    const exited = new Promise((resolve) =>
+      child.once("exit", (code, signal) => resolve({ code, signal })),
+    );
+    child.kill("SIGTERM");
+    const timer = setTimeout(() => child.kill("SIGKILL"), 5000);
+    const { code, signal } = await exited;
+    clearTimeout(timer);
+    assert.deepEqual({ code, signal }, { code: 0, signal: null });
+  },
+);

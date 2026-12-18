@@ -18,7 +18,10 @@ function parseParagraphCount(raw) {
   } else if (typeof raw === "string" && /^\s*\d+\s*$/.test(raw)) {
     count = Number(raw);
   }
-  const inRange = Number.isInteger(count) && count >= MIN_PARAGRAPHS && count <= MAX_PARAGRAPHS;
+  const inRange =
+    Number.isInteger(count) &&
+    count >= MIN_PARAGRAPHS &&
+    count <= MAX_PARAGRAPHS;
   return inRange ? count : DEFAULT_PARAGRAPHS;
 }
 
@@ -30,11 +33,17 @@ function createApiRouter({
 
   router.use(createRateLimiter(rateLimit));
 
-  router.use(express.json(), express.urlencoded({ extended: false }), multer().none());
+  router.use(
+    express.json(),
+    express.urlencoded({ extended: false }),
+    multer().none(),
+  );
 
   router.post("/", (req, res) => {
     try {
-      const paragraphs = generator.generateParagraphs(parseParagraphCount(req.body?.paragraphs));
+      const paragraphs = generator.generateParagraphs(
+        parseParagraphCount(req.body?.paragraphs),
+      );
 
       res.format({
         html: () => res.send(toHtml(paragraphs)),
@@ -43,12 +52,17 @@ function createApiRouter({
       });
     } catch (error) {
       console.error("Error during ipsum generation:", error);
-      res.status(500).type("text").send("An unexpected error occurred. Please try again later.");
+      res
+        .status(500)
+        .type("text")
+        .send("An unexpected error occurred. Please try again later.");
     }
   });
 
   router.use((req, res) => {
-    res.status(404).json({ error: `Cannot ${req.method} ${req.baseUrl}${req.path}` });
+    res
+      .status(404)
+      .json({ error: `Cannot ${req.method} ${req.baseUrl}${req.path}` });
   });
 
   return router;

@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 const SOURCE = fs.readFileSync(
   path.join(__dirname, "..", "public", "assets", "js", "drpepper.js"),
-  "utf8"
+  "utf8",
 );
 
 test("missing submit button logs an error instead of throwing", () => {
@@ -15,7 +15,10 @@ test("missing submit button logs an error instead of throwing", () => {
   const document = {
     getElementById: (id) => (id === "ipsum-form" ? form : { innerHTML: "" }),
   };
-  const context = { document, console: { error: (...args) => errors.push(args) } };
+  const context = {
+    document,
+    console: { error: (...args) => errors.push(args) },
+  };
   assert.doesNotThrow(() => vm.runInNewContext(SOURCE, context));
   assert.equal(errors.length, 1);
 });

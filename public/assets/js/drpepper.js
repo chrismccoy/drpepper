@@ -20,7 +20,7 @@ async function fetchIpsum(url, formData) {
 
   if (!response.ok) {
     throw new Error(
-      `Network response was not ok. Status: ${response.status} ${response.statusText}`
+      `Network response was not ok. Status: ${response.status} ${response.statusText}`,
     );
   }
 
@@ -34,7 +34,7 @@ function initIpsumForm() {
 
   if (!ipsumForm || !output || !submitButton) {
     console.error(
-      "Initialization failed: The form, its submit button or the output element is missing from the DOM."
+      "Initialization failed: The form, its submit button or the output element is missing from the DOM.",
     );
     return;
   }
@@ -46,7 +46,10 @@ function initIpsumForm() {
     setLoadingState(submitButton, true, idleLabel);
 
     try {
-      output.innerHTML = await fetchIpsum(ipsumForm.action, new FormData(ipsumForm));
+      output.innerHTML = await fetchIpsum(
+        ipsumForm.action,
+        new FormData(ipsumForm),
+      );
     } catch (error) {
       renderError(output, error);
     } finally {

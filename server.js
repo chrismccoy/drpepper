@@ -30,14 +30,19 @@ function handleError(err, req, res, next) {
   if (status === undefined && err.name === "MulterError") status = 400;
 
   if (Number.isInteger(status) && status >= 400 && status < 500) {
-    res.status(status).type("text").send(http.STATUS_CODES[status] ?? "Bad Request");
+    res
+      .status(status)
+      .type("text")
+      .send(http.STATUS_CODES[status] ?? "Bad Request");
     return;
   }
 
   console.error("Unhandled error:", err);
-  res.status(500).type("text").send("An unexpected error occurred. Please try again later.");
+  res
+    .status(500)
+    .type("text")
+    .send("An unexpected error occurred. Please try again later.");
 }
-
 
 function createApp(deps = {}) {
   const app = express();

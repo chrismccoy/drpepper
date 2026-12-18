@@ -22,11 +22,18 @@ test("constructor rejects invalid options", () => {
     { random: 0.5 },
   ];
   for (const options of bad) {
-    assert.throws(() => new DrPepperIpsumGenerator(options), /TypeError|RangeError/, JSON.stringify(options));
+    assert.throws(
+      () => new DrPepperIpsumGenerator(options),
+      /TypeError|RangeError/,
+      JSON.stringify(options),
+    );
   }
 });
 
 test("theme words alone are a valid word bank", () => {
-  const gen = new DrPepperIpsumGenerator({ fillerWords: [], themeWords: ["fizz"] });
+  const gen = new DrPepperIpsumGenerator({
+    fillerWords: [],
+    themeWords: ["fizz"],
+  });
   assert.doesNotMatch(gen.generateParagraphs(2).join(" "), /undefined/i);
 });

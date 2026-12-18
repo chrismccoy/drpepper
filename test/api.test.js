@@ -7,7 +7,10 @@ test("POST /api returns JSON paragraphs for a valid count", async () => {
   await withServer({}, async (url) => {
     const res = await fetch(`${url}/api`, {
       method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({ paragraphs: 3 }),
     });
     assert.equal(res.status, 200);
@@ -49,7 +52,10 @@ test("responses hide X-Powered-By and send security headers", async () => {
     assert.equal(res.headers.get("x-powered-by"), null);
     assert.equal(res.headers.get("x-content-type-options"), "nosniff");
     assert.equal(res.headers.get("x-frame-options"), "DENY");
-    assert.match(res.headers.get("content-security-policy") ?? "", /default-src 'self'/);
+    assert.match(
+      res.headers.get("content-security-policy") ?? "",
+      /default-src 'self'/,
+    );
   });
 });
 
